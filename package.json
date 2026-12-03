@@ -1,0 +1,32 @@
+{
+  "name": "discord-novabot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yo9sefbest/Discord-Novabot.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Yo9sefbest/Discord-Novabot/issues"
+  },
+  "homepage": "https://github.com/Yo9sefbest/Discord-Novabot#readme",
+  "dependencies": {
+    "@discordjs/collection": "^2.1.1",
+    "@discordjs/util": "^1.2.0",
+    "@sapphire/async-queue": "^1.5.5",
+    "@sapphire/snowflake": "^3.5.5",
+    "@vladfrangu/async_event_emitter": "^2.4.7",
+    "discord-api-types": "^0.38.62",
+    "magic-bytes.js": "^1.13.1",
+    "tslib": "^2.9.1",
+    "undici": "^6.29.1"
+  }
+}
