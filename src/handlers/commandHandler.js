@@ -21,9 +21,9 @@ function readCommandFiles() {
   return commands;
 }
 
-function loadCommands(client) {
+function loadCommands(client, { log = true } = {}) {
   for (const command of readCommandFiles()) client.commands.set(command.data.name, command);
-  console.log(`[commands] loaded ${client.commands.size}`);
+  if (log) console.log(`[commands] loaded ${client.commands.size}`);
 }
 
 module.exports = { loadCommands, readCommandFiles };

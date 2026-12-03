@@ -65,6 +65,8 @@ npm start
 
 Keep the terminal open while you test. When the bot logs in, try `/ping` or `/help` in your server.
 
+If Discord is briefly unreachable while NovaBot starts, it retries with gradually longer pauses. A rejected token or other permanent login error is reported instead of being retried forever.
+
 ## First configuration
 
 Create the channels and roles you want to use, then run the corresponding commands in Discord:
@@ -100,7 +102,7 @@ npm test
 npm run check
 ```
 
-`npm test` covers utility, message-link, and reminder-delivery behavior. `npm run check` loads the slash commands, events, and button handlers and checks their definitions. Use Node.js 24 for both commands so the native SQLite module matches the runtime.
+`npm test` covers utility, message-link, reminder-delivery, and startup-retry behavior. `npm run check` loads the slash commands, events, and button handlers and checks their definitions. Use Node.js 24 for both commands so the native SQLite module matches the runtime.
 
 ## Docker
 
