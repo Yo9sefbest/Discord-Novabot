@@ -30,7 +30,7 @@ It is a personal open-source project. The bot stores its data in a local SQLite 
 
 ### 2. Install dependencies
 
-Use Node.js 20 for the smoothest setup; the CI workflow and Docker image use Node 20. From a terminal in this repository, run:
+Use Node.js 24 for development and deployment. NovaBot’s CI workflow and Docker image use the same version, and the SQLite dependency must be installed and run under the same Node version. From a terminal in this repository, run:
 
 ```bash
 npm ci
@@ -100,7 +100,7 @@ npm test
 npm run check
 ```
 
-`npm test` covers utility and reminder-delivery behavior. `npm run check` loads the slash commands, events, and button handlers and checks their definitions.
+`npm test` covers utility, message-link, and reminder-delivery behavior. `npm run check` loads the slash commands, events, and button handlers and checks their definitions. Use Node.js 24 for both commands so the native SQLite module matches the runtime.
 
 ## Docker
 
