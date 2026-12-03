@@ -40,8 +40,13 @@ module.exports = {
 
       let note = '';
       if (total >= config.automod.warnsBeforeTimeout && member.moderatable) {
-        await member.timeout(config.automod.timeoutMs, `Reached ${total} warnings`).catch(() => {});
-        note = `\n🔇 Auto-timed out for ${formatDuration(config.automod.timeoutMs)} (${total} warnings).`;
+        try {
+          await member.timeout(config.automod.timeoutMs, `Reached ${total} warnings`);
+          note = `\n🔇 Auto-timed out for ${formatDuration(config.automod.timeoutMs)} (${total} warnings).`;
+        } catch (error) {
+          console.error('[warn:auto-timeout]', error);
+          note = '\n⚠️ Automatic timeout failed; a moderator may need to apply it manually.';
+        }
       }
       return interaction.reply({ embeds: [embeds.success(`Warned **${member.user.tag}** (#${total}) — ${reason}${note}`)] });
     }

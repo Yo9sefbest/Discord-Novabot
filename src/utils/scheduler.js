@@ -1,5 +1,6 @@
 const { db } = require('../database');
 const { endGiveaway } = require('./giveaways');
+const { deliverReminder } = require('./reminderDelivery');
 
 /** Polls every 15s for due giveaways and reminders (persisted in SQLite, so they survive restarts). */
 function startScheduler(client) {
@@ -11,14 +12,9 @@ function startScheduler(client) {
     }
 
     for (const r of db.prepare('SELECT * FROM reminders WHERE remind_at <= ?').all(now)) {
-      db.prepare('DELETE FROM reminders WHERE id = ?').run(r.id);
-      const content = `⏰ <@${r.user_id}> reminder: **${r.message}**`;
-      const channel = await client.channels.fetch(r.channel_id).catch(() => null);
-      const sent = channel?.isTextBased() ? await channel.send(content).catch(() => null) : null;
-      if (!sent) {
-        const user = await client.users.fetch(r.user_id).catch(() => null);
-        await user?.send(`⏰ Reminder: **${r.message}**`).catch(() => {});
-      }
+      const delivered = await deliverReminder(client, r);
+      if (delivered) db.prepare('DELETE FROM reminders WHERE id = ?').run(r.id);
+      else console.warn(`[scheduler:reminder] Could not deliver reminder ${r.id}; will retry.`);
     }
   };
   setInterval(() => tick().catch((e) => console.error('[scheduler]', e)), 15_000);

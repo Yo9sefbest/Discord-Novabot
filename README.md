@@ -1,113 +1,125 @@
-<div align="center">
+# NovaBot
 
-# 🌟 NovaBot
+NovaBot is a self-hosted Discord bot for small communities. It brings moderation, leveling, support tickets, giveaways, polls, reminders, and a few server utilities into one project.
 
-**The all-in-one Discord bot — moderation, leveling, tickets, giveaways, starboard & more.**
-Self-hosted, open source, zero paid services. One bot instead of five.
+It is a personal open-source project. The bot stores its data in a local SQLite database and does not need a separate database server.
 
-![Node](https://img.shields.io/badge/node-%3E%3D18.17-brightgreen) ![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2) ![License](https://img.shields.io/badge/license-MIT-blue)
+## What it can do
 
-</div>
+- **Moderation:** ban, kick, timeout, warn, clear messages, set slowmode, and lock channels.
+- **Warnings:** keep a warning history and try an automatic timeout after the configured warning limit.
+- **Automod:** remove Discord invite links and messages that mention too many users.
+- **Leveling:** award XP for chat activity, show ranks and leaderboards, and assign level rewards.
+- **Support tickets:** create private channels with a button and send the latest 100 messages to the log channel when a ticket closes.
+- **Giveaways:** collect entries with a button, choose multiple winners, and end or reroll a giveaway.
+- **Community tools:** create reaction polls, schedule reminders, and highlight starred messages.
+- **Server utilities:** welcome messages, autorole, audit logs, and commands such as `/ping`, `/avatar`, and `/serverinfo`.
 
-## ✨ Features
+## Run it locally
 
-| Module | What you get |
-|---|---|
-| 🔨 **Moderation** | `/ban` `/kick` `/timeout` `/warn` `/clear` `/slowmode` `/lock` with role-hierarchy checks, DM notices and mod-log embeds |
-| ⚠️ **Warnings** | Persistent warning history, **auto-timeout** after 3 warnings (configurable) |
-| 🛡️ **Automod** | Blocks invite links & mention spam, logs every action (toggle with `/config automod`) |
-| 📈 **Leveling** | XP per message with cooldown, `/rank` with progress bar, `/leaderboard`, **level-up role rewards** (`/levelrole`) |
-| 🎫 **Tickets** | Button-based private support channels, staff role access, **transcripts sent to your log channel** on close |
-| 🎉 **Giveaways** | Click-to-enter button, multiple winners, `end` / `reroll` / `list`, survives restarts |
-| ⭐ **Starboard** | Highlight great messages once they hit your ⭐ threshold |
-| 📊 **Polls** | Yes/No or up to 9 options via reactions |
-| ⏰ **Reminders** | `/remind me 2h take a break` — persisted, with DM fallback |
-| 👋 **Welcome & Autorole** | Custom welcome message with `{user}` `{server}` `{count}` placeholders |
-| 📜 **Audit logs** | Deleted & edited messages, mod actions, ticket transcripts |
-| 🧰 **Utility** | `/help` `/ping` `/avatar` `/userinfo` `/serverinfo` |
+### 1. Create a Discord application
 
-All data is stored in a local **SQLite** file — no database server required.
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and create an application.
+2. Open **Bot**, create the bot user if prompted, and copy its token. Keep the token private.
+3. In the bot settings, enable **Server Members Intent** and **Message Content Intent**. NovaBot uses member events for welcome messages and autorole, and reads message content for XP and automod.
+4. Copy the **Application ID** from **General Information**.
+5. Invite the bot to a private test server using the `bot` and `applications.commands` scopes. Grant only the permissions you plan to test. The feature set may need View Channels, Send Messages, Embed Links, Attach Files, Read Message History, Add Reactions, Manage Messages, Manage Channels, Manage Roles, Kick Members, Ban Members, and Moderate Members.
 
-## 🚀 Quick start
+### 2. Install dependencies
 
-### 1. Create the bot
-1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**.
-2. **Bot** tab → copy the **token**. Enable the **Server Members Intent** and **Message Content Intent**.
-3. **General Information** → copy the **Application ID**.
-4. **OAuth2 → URL Generator** → scopes `bot` + `applications.commands` → bot permissions: *Manage Roles, Manage Channels, Kick Members, Ban Members, Moderate Members, Manage Messages, Send Messages, Embed Links, Attach Files, Read Message History, Add Reactions*. Open the generated URL to invite the bot.
+Use Node.js 20 for the smoothest setup; the CI workflow and Docker image use Node 20. From a terminal in this repository, run:
 
-### 2. Install & run
 ```bash
-git clone https://github.com/Yo9sefbest/Discord-Novabot.git
-cd Discord-Novabot
-npm install
-cp .env.example .env        # then fill in DISCORD_TOKEN and CLIENT_ID
-npm run deploy              # registers slash commands (set GUILD_ID for instant updates while testing)
+npm ci
+```
+
+### 3. Add your local settings
+
+Copy the example file and fill in the values:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env` instead. In `.env`, set:
+
+```dotenv
+DISCORD_TOKEN=your-bot-token
+CLIENT_ID=your-application-id
+GUILD_ID=your-test-server-id
+```
+
+`GUILD_ID` is optional, but useful while developing: commands are registered to that server so they appear there quickly. If you leave it blank, NovaBot registers commands globally, which can take longer to show up.
+
+Do not commit `.env` or share your bot token. The database is created in `data/bot.db` when the bot starts.
+
+### 4. Register commands and start the bot
+
+```bash
+npm run deploy
 npm start
 ```
 
-### 3. Configure in Discord
-```
-/config logs #mod-logs
-/config welcome #welcome
-/config autorole @Member
-/config starboard #starboard threshold:3
+Keep the terminal open while you test. When the bot logs in, try `/ping` or `/help` in your server.
+
+## First configuration
+
+Create the channels and roles you want to use, then run the corresponding commands in Discord:
+
+```text
+/config logs channel:#mod-logs
+/config welcome channel:#welcome
+/config autorole role:@Member
+/config starboard channel:#starboard threshold:3
 /config automod enabled:true
 /ticket setup channel:#support staff_role:@Staff
 /levelrole add level:5 role:@Active
 /config view
 ```
 
-### 🐳 Docker
+The command options may appear under Discord's slash-command picker. The bot's role must be higher than roles it assigns or moderates. Commands such as `/config` and `/ticket setup` require server-management permissions; moderation commands require their matching Discord permissions.
+
+## Run the checks
+
+```bash
+npm test
+npm run check
+```
+
+`npm test` covers utility and reminder-delivery behavior. `npm run check` loads the slash commands, events, and button handlers and checks their definitions.
+
+## Docker
+
+Build and run the bot with Docker. The named volume keeps the SQLite database between container restarts.
+
 ```bash
 docker build -t novabot .
 docker run -d --name novabot --env-file .env -v novabot-data:/app/data novabot
 ```
 
-> **Keep the bot's role above** any role it needs to manage (autorole, level rewards, moderation targets).
+## Project layout
 
-## 🗂️ Project structure
-
-```
+```text
 src/
-├── index.js              # client bootstrap
-├── deploy-commands.js    # registers slash commands
-├── database.js           # SQLite schema + settings helpers
-├── commands/<category>/  # one file per slash command (auto-loaded)
-├── events/               # Discord event handlers (auto-loaded)
-├── buttons/              # button handlers by customId (auto-loaded)
-└── utils/                # xp, duration parsing, logging, scheduler, giveaways…
-scripts/check.js          # CI sanity check
+├── index.js              # client startup
+├── deploy-commands.js    # registers slash commands with Discord
+├── database.js           # SQLite schema and settings helpers
+├── commands/             # slash commands grouped by feature
+├── events/               # Discord event handlers
+├── buttons/              # button interaction handlers
+└── utils/                # leveling, reminders, logging, and other helpers
+scripts/check.js          # command and handler sanity check
+test/                     # Node.js unit tests
 ```
 
-## 🧩 Adding a command
+## Adding a command
 
-Drop a file in `src/commands/<category>/`:
+Add a JavaScript file under `src/commands/<category>/` that exports a `data` command definition and an `execute(interaction)` function. The command loader picks it up automatically. Run `npm run deploy` to register it with Discord.
 
-```js
-const { SlashCommandBuilder } = require('discord.js');
+## Configuration
 
-module.exports = {
-  data: new SlashCommandBuilder().setName('hello').setDescription('Say hello'),
-  async execute(interaction) {
-    await interaction.reply(`Hello ${interaction.user}!`);
-  },
-};
-```
-Run `npm run deploy` and it's live. It also shows up in `/help` automatically.
+XP ranges, cooldowns, automod limits, and warning timeout settings are in [`src/config.js`](src/config.js). The bot stores server settings, warnings, reminders, levels, and giveaways in its local SQLite database.
 
-## ⚙️ Tuning
+## License
 
-Edit [`src/config.js`](src/config.js): XP range & cooldown, mention-spam limit, warnings before auto-timeout, timeout length.
-
-## 🛣️ Roadmap ideas
-- [ ] Web dashboard
-- [ ] Reaction roles / role menus
-- [ ] Per-guild XP multipliers
-- [ ] Sharding for 2,500+ servers
-- [ ] Slash-command localisation
-
-PRs welcome — run `npm run check` before submitting.
-
-## 📄 License
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
