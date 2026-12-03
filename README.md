@@ -1,5 +1,7 @@
 # NovaBot
 
+![NovaBot cover](Cover.png)
+
 NovaBot is a self-hosted Discord bot for small communities. It brings moderation, leveling, support tickets, giveaways, polls, reminders, and a few server utilities into one project.
 
 It is a personal open-source project. The bot stores its data in a local SQLite database and does not need a separate database server.
