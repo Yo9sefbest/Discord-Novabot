@@ -51,6 +51,22 @@ CREATE TABLE IF NOT EXISTS starboard (
   guild_id TEXT, message_id TEXT, star_message_id TEXT,
   PRIMARY KEY (guild_id, message_id)
 );
+CREATE TABLE IF NOT EXISTS replay_nominations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  guild_id TEXT NOT NULL,
+  channel_id TEXT NOT NULL,
+  message_id TEXT NOT NULL,
+  nominator_id TEXT NOT NULL,
+  note TEXT,
+  created_at INTEGER NOT NULL,
+  UNIQUE (guild_id, channel_id, message_id)
+);
+CREATE TABLE IF NOT EXISTS replay_votes (
+  nomination_id INTEGER NOT NULL,
+  user_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (nomination_id, user_id)
+);
 `);
 
 const SETTING_KEYS = new Set([

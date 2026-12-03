@@ -13,6 +13,7 @@ It is a personal open-source project. The bot stores its data in a local SQLite 
 - **Support tickets:** create private channels with a button and send the latest 100 messages to the log channel when a ticket closes.
 - **Giveaways:** collect entries with a button, choose multiple winners, and end or reroll a giveaway.
 - **Community tools:** create reaction polls, schedule reminders, and highlight starred messages.
+- **Nova Replay:** let members nominate public messages, vote for standout moments, and publish a weekly community recap.
 - **Server utilities:** welcome messages, autorole, audit logs, and commands such as `/ping`, `/avatar`, and `/serverinfo`.
 
 ## Run it locally
@@ -79,6 +80,17 @@ Create the channels and roles you want to use, then run the corresponding comman
 
 The command options may appear under Discord's slash-command picker. The bot's role must be higher than roles it assigns or moderates. Commands such as `/config` and `/ticket setup` require server-management permissions; moderation commands require their matching Discord permissions.
 
+## Nova Replay
+
+Nova Replay turns member-picked moments into a small weekly server yearbook. It only stores nominations and votes; it does not scan or archive every message. To protect private conversations, nominations must come from channels visible to the whole server.
+
+1. Copy a message link from a public channel.
+2. Run `/replay nominate` and paste the link. You can add a short reason for nominating it.
+3. Use `/replay list` to see the current nominations, then `/replay vote` with a nomination ID.
+4. A member with **Manage Server** can run `/replay recap` to publish the five highest-voted accessible moments from the last seven days.
+
+The recap includes links back to the original messages. The message itself stays in its original channel, and a deleted or inaccessible message is left out. Nova Replay data is stored in the same local SQLite database as the rest of the bot.
+
 ## Run the checks
 
 ```bash
@@ -107,7 +119,7 @@ src/
 ├── commands/             # slash commands grouped by feature
 ├── events/               # Discord event handlers
 ├── buttons/              # button interaction handlers
-└── utils/                # leveling, reminders, logging, and other helpers
+└── utils/                # leveling, reminders, logging, message links, and other helpers
 scripts/check.js          # command and handler sanity check
 test/                     # Node.js unit tests
 ```
