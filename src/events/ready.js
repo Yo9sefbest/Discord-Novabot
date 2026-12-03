@@ -6,7 +6,7 @@ module.exports = {
   once: true,
   execute(client) {
     console.log(`✅ Logged in as ${client.user.tag} in ${client.guilds.cache.size} server(s)`);
-    client.user.setActivity('/help', { type: ActivityType.Listening });
+    client.user.setActivity('meows and /help', { type: ActivityType.Listening });
     startScheduler(client);
   },
 };

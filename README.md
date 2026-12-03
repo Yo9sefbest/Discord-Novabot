@@ -17,6 +17,7 @@ It is a personal open-source project. The bot stores its data in a local SQLite 
 - **Community tools:** create reaction polls, schedule reminders, and highlight starred messages.
 - **Nova Replay:** let members nominate public messages, vote for standout moments, and publish a weekly community recap.
 - **Server utilities:** welcome messages, autorole, audit logs, and commands such as `/ping`, `/avatar`, and `/serverinfo`.
+- **Cat chat:** talk to NovaBot in character with `/cat`. Its AI is optional and can run locally through Ollama; every reply points to `/help` for regular bot commands.
 
 ## Run it locally
 
@@ -55,6 +56,30 @@ GUILD_ID=your-test-server-id
 `GUILD_ID` is optional, but useful while developing: commands are registered to that server so they appear there quickly. If you leave it blank, NovaBot registers commands globally, which can take longer to show up.
 
 Do not commit `.env` or share your bot token. The database is created in `data/bot.db` when the bot starts.
+
+### Optional cat AI
+
+`/cat` uses a model running on your own computer through [Ollama](https://ollama.com/). This does not use ChatGPT or require an API key, and NovaBot sends the prompt to the Ollama service configured on your machine. Keep Ollama running while you use the command. The model download takes disk space and needs enough memory to run.
+
+1. Install Ollama from [ollama.com](https://ollama.com/).
+2. In a terminal, download a model. For example:
+
+   ```bash
+   ollama pull llama3.2:3b
+   ```
+
+3. Set the same model name in `.env`:
+
+   ```dotenv
+   OLLAMA_BASE_URL=http://127.0.0.1:11434
+   OLLAMA_MODEL=llama3.2:3b
+   ```
+
+4. Restart NovaBot, deploy the new command with `npm run deploy`, then try `/cat message: hello` in Discord.
+
+You can use another model if you have pulled it with Ollama; set `OLLAMA_MODEL` to that exact name. If Ollama is stopped, the model is missing, or the request times out, `/cat` explains what to check. The AI can keep a cat personality, but it is still a language model, so its character is not guaranteed on every response. Use `/help` for NovaBot's reliable built-in commands.
+
+ChatGPT access and OpenAI API access are billed separately. A free ChatGPT account does not automatically include API usage. If you later want a hosted model, that needs an API provider and its own credentials and billing settings.
 
 ### 4. Register commands and start the bot
 
